@@ -2,6 +2,7 @@ package com.malliina.pimpcloud.http4s
 
 import cats.effect.Async
 import cats.implicits.{catsSyntaxApplicativeError, toFlatMapOps, toFunctorOps}
+import cats.syntax.flatMap.catsSyntaxFlatMapOps
 import com.malliina.http.Errors
 import com.malliina.musicpimp.audio.{Directory, PimpEnc, Track}
 import com.malliina.musicpimp.auth.{Http4sAuth, Http4sAuthFailure, Proxies2, UserPayload}
@@ -130,24 +131,26 @@ class Service[F[_]: {Async, Files}](
                 .map: stream =>
                   log.info(s"Processing ${server.request}...")
                   EntityDecoder
-                    .mixedMultipartResource[F]()
+                    .mixedMultipartResource[F](maxSizeBeforeWrite = 32.megs.bytes.toInt)
                     .use: decoder =>
                       val maxSize = server.socket.fileTransfers.maxUploadSize
                       log.info(s"Streaming at most $maxSize for '${server.request}'.")
-                      req.decodeWith(decoder, true): parts =>
+                      req.decodeWith(decoder, true): multiPart =>
                         val consume = fs2.Stream
-                          .emits[F, Part[F]](parts.parts.filter(_.filename.isDefined))
+                          .emits[F, Part[F]](multiPart.parts.filter(_.filename.isDefined))
                           .mapAsync(1): filePart =>
-                            filePart.body
-                              .chunkN(4096, allowFewer = true)
-                              .evalMapAccumulate(0.bytes): (acc, chunk) =>
-                                stream
-                                  .send(chunk.toList)
-                                  .map: b =>
-                                    ((acc.bytes + chunk.size).bytes, b)
-                              .compile
-                              .last
-                              .map(_.getOrElse((0.bytes, false)))
+                            val name = filePart.filename.map(n => s"part $n").getOrElse("unnamed part")
+                            F.delay(log.info(s"Streaming $name out of ${multiPart.parts.size} parts...")) >>
+                              filePart.body
+                                .chunkN(4096, allowFewer = true)
+                                .evalMapAccumulate(0.bytes): (acc, chunk) =>
+                                  stream
+                                    .send(chunk.toList)
+                                    .map: b =>
+                                      ((acc.bytes + chunk.size).bytes, b)
+                                .compile
+                                .last
+                                .map(_.getOrElse((0.bytes, false)))
                         consume.compile.toList.flatMap: results =>
                           for
                             _ <- stream.close
@@ -157,16 +160,14 @@ class Service[F[_]: {Async, Files}](
                                 results.foldLeft(0L)((acc, part) => acc + part._1.bytes).bytes
                               val fileCount = results.size
                               val fileDesc = if fileCount > 1 then "files" else "file"
-                              log.info(
-                                s"Streamed $streamedSize in $fileCount $fileDesc for '${server.request}'."
-                              )
-                              ok(Json.obj("message" -> "ok".asJson))
+                              F.delay(log.info(s"Streamed $streamedSize in $fileCount $fileDesc for '${server.request}'.")) >>
+                                ok(Json.obj("message" -> "ok".asJson))
                           yield result
                 .getOrElse:
                   val msg = s"Request not found '${server.request}'."
                   F.delay(log.info(msg)).flatMap(_ => notFound(msg))
                 .handleErrorWith: t =>
-                  F.delay(log.warn("Errored.", t))
+                  F.delay(log.warn(s"Errored ${server.request}.", t))
                     .flatMap: _ =>
                       server
                         .cleanup(false)

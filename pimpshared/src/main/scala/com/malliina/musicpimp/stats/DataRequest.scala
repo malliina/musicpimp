@@ -35,4 +35,7 @@ object DataRequest:
         DataRequest(user, limits.from, limits.until)
 
   def fromJson(user: Username, body: Json) =
-    ItemLimits.fromJson(body) map { limits => DataRequest(user, limits.from, limits.until) }
+    ItemLimits
+      .fromJson(body)
+      .map: limits =>
+        DataRequest(user, limits.from, limits.until)
