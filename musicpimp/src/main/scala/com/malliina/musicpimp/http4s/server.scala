@@ -25,6 +25,7 @@ import com.malliina.musicpimp.scheduler.json.JsonHandler
 import com.malliina.musicpimp.util.FileUtil
 import com.malliina.musicpimp.{BuildInfo, Tray}
 import com.malliina.util.{AppLogger, Logging}
+import com.malliina.values.Literals.user
 import fs2.Stream
 import fs2.compression.Compression
 import fs2.io.file.Files
@@ -55,7 +56,7 @@ trait PimpServerResources extends ServerResources:
       appender <- PimpAppender.installF[F]
       _ <- Resource.eval(initApp[F](conf.opts))
       http <- HttpClientIO.resource[F]
-      _ <- AppLogging.resource("musicpimp", userAgent, dispatcher, http)
+      _ <- AppLogging.resource(user"musicpimp", userAgent, dispatcher, http)
       db <- DoobieDatabase.init(conf.db)
       userManager <- Resource.eval(DoobieUserManager.withUser(db))
       player <- MusicPlayer.default[F](dispatcher)

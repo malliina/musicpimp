@@ -1,5 +1,3 @@
-import FixedDebPlugin.generateDebianMaintainerScripts
-
 import java.nio.file.{Files, Path, Paths, StandardCopyOption}
 import com.malliina.appbundler.FileMapping
 import com.malliina.sbt.GenericKeys.*
@@ -12,7 +10,7 @@ import com.malliina.sbt.unix.LinuxPlugin as LinusPlugin
 import com.malliina.sbt.win.WinKeys.{minJavaVersion, msiMappings, useTerminateProcess, winSwExe}
 import com.malliina.sbt.win.{WinKeys, WinPlugin}
 import com.typesafe.sbt.SbtNativePackager.Windows
-import com.typesafe.sbt.packager.Keys.{debianMaintainerScripts, maintainer, packageSummary, rpmVendor}
+import com.typesafe.sbt.packager.Keys.{maintainer, packageSummary, rpmVendor}
 import sbt.Keys.scalaVersion
 import sbtbuildinfo.BuildInfoKey
 import sbtbuildinfo.BuildInfoKeys.{buildInfoKeys, buildInfoPackage}
@@ -115,7 +113,7 @@ val musicpimpFrontend = scalajsProject("musicpimp-frontend", file("musicpimp") /
 
 val musicpimp = project
   .in(file("musicpimp"))
-  .enablePlugins(ServerPlugin, FixedDebPlugin)
+  .enablePlugins(ServerPlugin, DebPlugin)
   .dependsOn(shared, crossJvm, utilAudio)
   .settings((http4sServerSettings ++
     nativeMusicPimpSettings ++
@@ -198,7 +196,7 @@ val pimpcloudFrontend = scalajsProject("pimpcloud-frontend", file("pimpcloud") /
 
 val pimpcloud = project
   .in(file("pimpcloud"))
-  .enablePlugins(ServerPlugin, FixedDebPlugin)
+  .enablePlugins(ServerPlugin, DebPlugin)
   .dependsOn(
     shared,
     shared % Test,

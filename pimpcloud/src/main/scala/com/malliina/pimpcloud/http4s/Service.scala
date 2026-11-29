@@ -139,8 +139,11 @@ class Service[F[_]: {Async, Files}](
                         val consume = fs2.Stream
                           .emits[F, Part[F]](multiPart.parts.filter(_.filename.isDefined))
                           .mapAsync(1): filePart =>
-                            val name = filePart.filename.map(n => s"part $n").getOrElse("unnamed part")
-                            F.delay(log.info(s"Streaming $name out of ${multiPart.parts.size} parts...")) >>
+                            val name =
+                              filePart.filename.map(n => s"part $n").getOrElse("unnamed part")
+                            F.delay(
+                              log.info(s"Streaming $name out of ${multiPart.parts.size} parts...")
+                            ) >>
                               filePart.body
                                 .chunkN(4096, allowFewer = true)
                                 .evalMapAccumulate(0.bytes): (acc, chunk) =>
@@ -160,7 +163,11 @@ class Service[F[_]: {Async, Files}](
                                 results.foldLeft(0L)((acc, part) => acc + part._1.bytes).bytes
                               val fileCount = results.size
                               val fileDesc = if fileCount > 1 then "files" else "file"
-                              F.delay(log.info(s"Streamed $streamedSize in $fileCount $fileDesc for '${server.request}'.")) >>
+                              F.delay(
+                                log.info(
+                                  s"Streamed $streamedSize in $fileCount $fileDesc for '${server.request}'."
+                                )
+                              ) >>
                                 ok(Json.obj("message" -> "ok".asJson))
                           yield result
                 .getOrElse:

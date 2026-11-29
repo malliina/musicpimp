@@ -11,6 +11,7 @@ import com.malliina.musicpimp.auth.{Http4sAuth, JWT}
 import com.malliina.pimpcloud.BuildInfo
 import com.malliina.pimpcloud.auth.ProdAuth
 import com.malliina.pimpcloud.html.CloudTags
+import com.malliina.values.Literals.user
 import com.malliina.web.GoogleAuthFlow
 import fs2.compression.Compression
 import fs2.io.file.Files
@@ -27,7 +28,7 @@ trait CloudServerResources extends ServerResources:
       dispatcher <- Dispatcher.parallel[F]
       appender <- PimpAppender.installF[F]
       http <- HttpClientIO.resource[F]
-      _ <- AppLogging.resource("pimpcloud", userAgent, dispatcher, http)
+      _ <- AppLogging.resource(user"pimpcloud", userAgent, dispatcher, http)
       servers <- Resource.eval(Servers.default[F])
       auth = ProdAuth(servers, cookies)
       google = GoogleAuth(

@@ -6,6 +6,7 @@ import cats.effect.{Resource, Sync}
 import ch.qos.logback.classic.Level
 import com.malliina.http.HttpClient
 import com.malliina.logstreams.client.LogstreamsUtils
+import com.malliina.values.Username
 
 import scala.concurrent.duration.DurationInt
 
@@ -18,7 +19,7 @@ object AppLogging:
     )
 
   def resource[F[_]: Async](
-    appName: String,
+    appName: Username,
     userAgent: String,
     d: Dispatcher[F],
     http: HttpClient[F]

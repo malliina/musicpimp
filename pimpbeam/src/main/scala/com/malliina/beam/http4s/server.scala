@@ -4,11 +4,12 @@ import cats.{Parallel, effect}
 import cats.effect.{Async, IO}
 import cats.effect.kernel.Resource
 import cats.effect.std.Dispatcher
-import com.malliina.beam.{BeamConf, BuildInfo, DiscoGs, BeamState}
+import com.malliina.beam.{BeamConf, BeamState, BuildInfo, DiscoGs}
 import com.malliina.http.io.HttpClientIO
 import com.malliina.http4s.{AppServer, ServerResources, StaticService}
 import com.malliina.logback.AppLogging
 import com.malliina.musicpimp.auth.{Http4sAuth, JWT}
+import com.malliina.values.Literals.user
 import fs2.compression.Compression
 import fs2.io.file.Files
 import fs2.io.net.Network
@@ -23,7 +24,7 @@ trait BeamServerResources extends ServerResources:
     for
       dispatcher <- Dispatcher.parallel[F]
       http <- HttpClientIO.resource[F]
-      _ <- AppLogging.resource("pimpbeam", userAgent, dispatcher, http)
+      _ <- AppLogging.resource(user"pimpbeam", userAgent, dispatcher, http)
       players <- Resource.eval(BeamState.default[F])
     yield
       val cookies = Http4sAuth[F](JWT(conf.secret))
