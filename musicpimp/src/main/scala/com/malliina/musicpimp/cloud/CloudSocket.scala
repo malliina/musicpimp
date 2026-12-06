@@ -13,6 +13,7 @@ import com.malliina.musicpimp.auth.UserManager
 import com.malliina.musicpimp.beam.BeamCommand
 import com.malliina.musicpimp.cloud.CloudSocket.log
 import com.malliina.musicpimp.cloud.CloudStrings.Unregister
+import com.malliina.musicpimp.cloud.SearchOrder.Random
 import com.malliina.musicpimp.db.FullText
 import com.malliina.musicpimp.http.{HttpConstants, Rest}
 import com.malliina.musicpimp.http4s.LibraryController
@@ -219,11 +220,11 @@ class CloudSocket[F[_]: Async](
             val msg = s"Library failure for folder '$id'."
             log.error(msg, t)
             sendFailure(request, FailReason(msg))
-      case Search(term, limit) =>
-        val ts = fullText
-          .fullText(term, limit)
-          .map: dataTracks =>
-            dataTracks.map(t => TrackJson.toFull(t, cloudHost))
+      case Search(term, order, limit) =>
+        val results =
+          term.map(t => fullText.fullText(t, limit)).getOrElse(fullText.list(order.getOrElse(Random), limit))
+        val ts = results.map: dataTracks =>
+          dataTracks.map(t => TrackJson.toFull(t, cloudHost))
         databaseResponse(ts).void
       case PingAuth =>
         sendSuccess(request, JsonMessages.version)

@@ -66,9 +66,6 @@ object Playlists:
   val Name = "name"
   val Tracks = "tracks"
 
-object Search:
-  val DefaultLimit = 1000
-
 object SettingsController:
   val Path = "path"
 

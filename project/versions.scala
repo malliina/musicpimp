@@ -4,7 +4,6 @@ object versions:
   val commonsIo = "2.22.0"
   val cron4j = "2.2.5"
   val fs2 = "3.14.0"
-  val http = "4.5.14"
   val jackson = "2.18.0"
   val jaudiotagger = "2.0.3"
   val jettyAlpn = "9.4.20.v20190813"

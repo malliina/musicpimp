@@ -16,7 +16,7 @@ import com.malliina.logback.fs2.DefaultFS2IOAppender
 import com.malliina.musicpimp.audio.{MusicPlayer, PimpEnc, PlaybackMessageHandler, StatsPlayer, StreamedTrack, Track, TrackJson, TrackMeta}
 import com.malliina.musicpimp.auth.{AuthBundle, AuthedRequest, Http4sAuth, JsonRequest, PimpAuthenticator, Proxies2, UserManager, UserPayload}
 import com.malliina.musicpimp.beam.BeamCommand
-import com.malliina.musicpimp.cloud.Clouds
+import com.malliina.musicpimp.cloud.{Clouds, Search}
 import com.malliina.musicpimp.db.{DataTrack, DatabaseLibrary, FullText, Indexer}
 import com.malliina.musicpimp.exception.{PimpException, UnauthorizedException}
 import com.malliina.musicpimp.html.{AccountKeys, AlarmContent, ChangeLogLevel, InField, LibraryContent, LoginContent, PimpHtml, UsersContent}
@@ -460,25 +460,23 @@ class Service[F[_]: {Async, Files}](
           )
     case req @ GET -> Root / "search" =>
       authed(req): user =>
-        val query = req.uri.query
-        val parsed = for
-          term <- QueryParsers.parseOptE[String](query, SearchStrings.TermKey)
-          limit <- QueryParsers.parseOptE[Int](query, SearchStrings.LimitKey)
-        yield (term, limit)
-        parsed.fold(
+        Search(req.uri.query).fold(
           errors =>
             log.warn(s"Failed to parse query. ${errors.message}")
             badRequest("Invalid query parameters.")
           ,
-          (term, limit) =>
-            val results = term
-              .map: t =>
-                fullText.fullText(t, limit.getOrElse(Search.DefaultLimit))
+          query =>
+            val results = query.term
+              .map: term =>
+                fullText.fullText(term, query.limit)
+              .orElse:
+                query.order.map: order =>
+                  fullText.list(order, query.limit)
               .getOrElse:
                 F.pure(List.empty[DataTrack])
             results.flatMap: tracks =>
               respond(req)(
-                html = html.search(term, tracks, user.username),
+                html = html.search(query.term, tracks, user.username),
                 json = tracks.map(dt => TrackJson.toFull(dt, FullUrls2.hostOnly2(req)))
               )
         )
