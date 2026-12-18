@@ -220,11 +220,11 @@ class CloudSocket[F[_]: Async](
             val msg = s"Library failure for folder '$id'."
             log.error(msg, t)
             sendFailure(request, FailReason(msg))
-      case Search(term, order, limit) =>
-        val results =
-          term.map(t => fullText.fullText(t, limit)).getOrElse(fullText.list(order.getOrElse(Random), limit))
-        val ts = results.map: dataTracks =>
-          dataTracks.map(t => TrackJson.toFull(t, cloudHost))
+      case query @ Search(_, _, _, _) =>
+        val ts = fullText
+          .list(query)
+          .map: dataTracks =>
+            dataTracks.map(t => TrackJson.toFull(t, cloudHost))
         databaseResponse(ts).void
       case PingAuth =>
         sendSuccess(request, JsonMessages.version)

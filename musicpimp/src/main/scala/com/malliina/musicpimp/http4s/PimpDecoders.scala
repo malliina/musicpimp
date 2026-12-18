@@ -6,7 +6,7 @@ import com.malliina.http.Errors
 import com.malliina.http4s.{FormDecoders, FormReadable, FormReadableT}
 import com.malliina.musicpimp.html.ChangeLogLevel
 import com.malliina.musicpimp.http4s.Cloud.ToggleCloudId
-import com.malliina.musicpimp.models.{NewUser, TrackID}
+import com.malliina.musicpimp.models.{NewUser, RemoveToken, TrackID}
 import com.malliina.musicpimp.scheduler.web.{AlarmStrings, SchedulerStrings}
 import com.malliina.musicpimp.scheduler.{ClockPlaybackConf, ClockSchedule}
 import com.malliina.auth.{BasicUserPassCredentials, RememberMeCredentials}

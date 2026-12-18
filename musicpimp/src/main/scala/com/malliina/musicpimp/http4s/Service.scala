@@ -11,19 +11,18 @@ import com.malliina.file.FileUtilities
 import com.malliina.html.UserFeedback
 import com.malliina.http.Errors
 import com.malliina.http.io.HttpClientF2
-import com.malliina.http4s.{FormReadableT, QueryParsers}
+import com.malliina.http4s.FormReadableT
 import com.malliina.logback.fs2.DefaultFS2IOAppender
 import com.malliina.musicpimp.audio.{MusicPlayer, PimpEnc, PlaybackMessageHandler, StatsPlayer, StreamedTrack, Track, TrackJson, TrackMeta}
 import com.malliina.musicpimp.auth.{AuthBundle, AuthedRequest, Http4sAuth, JsonRequest, PimpAuthenticator, Proxies2, UserManager, UserPayload}
 import com.malliina.musicpimp.beam.BeamCommand
 import com.malliina.musicpimp.cloud.{Clouds, Search}
-import com.malliina.musicpimp.db.{DataTrack, DatabaseLibrary, FullText, Indexer}
+import com.malliina.musicpimp.db.{DatabaseLibrary, FullText, Indexer}
 import com.malliina.musicpimp.exception.{PimpException, UnauthorizedException}
 import com.malliina.musicpimp.html.{AccountKeys, AlarmContent, ChangeLogLevel, InField, LibraryContent, LoginContent, PimpHtml, UsersContent}
 import com.malliina.musicpimp.http.Rest
 import com.malliina.musicpimp.http4s.Cloud.ToggleCloudId
 import com.malliina.musicpimp.http4s.Service.log
-import com.malliina.musicpimp.js.SearchStrings
 import com.malliina.musicpimp.json.{JsonMessages, JsonStrings}
 import com.malliina.musicpimp.library.{FileLibrary, Library, LocalTrack, MusicFolder, PlaylistService, PlaylistSubmission, SavePlaylistBody, Settings, SimpleMessage}
 import com.malliina.musicpimp.messaging.adm.AmazonDevices
@@ -31,7 +30,7 @@ import com.malliina.musicpimp.messaging.apns.APNSDevices
 import com.malliina.musicpimp.messaging.gcm.GoogleDevices
 import com.malliina.musicpimp.messaging.mpns.PushUrls
 import com.malliina.musicpimp.messaging.{Adm, Apns, Gcm, Mpns, TokenInfo, TokenPlatform, Tokens}
-import com.malliina.musicpimp.models.{CloudID, FailReason, FolderID, FrontLogEvent, FrontLogEvents, NewUser, PlaylistID, TrackID}
+import com.malliina.musicpimp.models.{CloudID, FailReason, FolderID, FrontLogEvent, FrontLogEvents, NewUser, PlaylistID, RemoveToken, TrackID}
 import com.malliina.musicpimp.scheduler.json.JsonHandler
 import com.malliina.musicpimp.scheduler.{ClockPlaybackConf, ScheduledPlaybackService}
 import com.malliina.musicpimp.stats.{DataRequest, PlaybackStats, PopularList, RecentList}
@@ -56,7 +55,6 @@ import org.typelevel.ci.CIStringSyntax
 import java.net.{URLDecoder, UnknownHostException}
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files as JFiles, Paths as JPaths}
-import java.time.Instant
 import javax.sound.sampled.AudioSystem
 
 object Service:
@@ -466,19 +464,13 @@ class Service[F[_]: {Async, Files}](
             badRequest("Invalid query parameters.")
           ,
           query =>
-            val results = query.term
-              .map: term =>
-                fullText.fullText(term, query.limit)
-              .orElse:
-                query.order.map: order =>
-                  fullText.list(order, query.limit)
-              .getOrElse:
-                F.pure(List.empty[DataTrack])
-            results.flatMap: tracks =>
-              respond(req)(
-                html = html.search(query.term, tracks, user.username),
-                json = tracks.map(dt => TrackJson.toFull(dt, FullUrls2.hostOnly2(req)))
-              )
+            fullText
+              .list(query)
+              .flatMap: tracks =>
+                respond(req)(
+                  html = html.search(query.term, tracks, user.username),
+                  json = tracks.map(dt => TrackJson.toFull(dt, FullUrls2.hostOnly2(req)))
+                )
         )
     case req @ POST -> Root / "search" / "refresh" =>
       indexer

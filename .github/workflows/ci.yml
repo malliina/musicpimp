@@ -8,16 +8,16 @@ jobs:
     runs-on: ubuntu-26.04
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
       - name: Install lintian
         run: |
           sudo apt-get update
           sudo apt-get install -y lintian
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@v6.3.0
         with:
           distribution: zulu
           java-version: 17
-      - uses: sbt/setup-sbt@v1
+      - uses: sbt/setup-sbt@v1.6.1
       - name: Compile
         run: sbt "mode prod;Test/compile;shutdown"
       - name: Build deb packages
