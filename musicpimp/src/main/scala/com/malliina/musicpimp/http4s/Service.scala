@@ -34,7 +34,7 @@ import com.malliina.musicpimp.models.{CloudID, FailReason, FolderID, FrontLogEve
 import com.malliina.musicpimp.scheduler.json.JsonHandler
 import com.malliina.musicpimp.scheduler.{ClockPlaybackConf, ScheduledPlaybackService}
 import com.malliina.musicpimp.stats.{DataRequest, PlaybackStats, PopularList, RecentList}
-import com.malliina.musicpimp.{BuildInfo, BuildMeta}
+import com.malliina.musicpimp.{BuildInfo, BuildMeta, ClientConf}
 import com.malliina.play.ContentRange
 import com.malliina.play.http.FullUrls2
 import com.malliina.storage.StorageLong
@@ -93,6 +93,8 @@ class Service[F[_]: {Async, Files}](
   val routes: HttpRoutes[F] = HttpRoutes.of[F]:
     case req @ GET -> Root =>
       seeOther(Reverse.folders.base)
+    case req @ GET -> Root / "conf" =>
+      ok(ClientConf.default)
     case req @ GET -> Root / "ping" =>
       ok(SimpleMessage("pong"))
     case req @ GET -> Root / "pingAuth" =>

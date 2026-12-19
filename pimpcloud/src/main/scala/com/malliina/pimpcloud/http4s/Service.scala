@@ -4,6 +4,7 @@ import cats.effect.Async
 import cats.implicits.{catsSyntaxApplicativeError, toFlatMapOps, toFunctorOps}
 import cats.syntax.flatMap.catsSyntaxFlatMapOps
 import com.malliina.http.Errors
+import com.malliina.musicpimp.ClientConf
 import com.malliina.musicpimp.audio.{Directory, PimpEnc, Track}
 import com.malliina.musicpimp.auth.{Http4sAuth, Http4sAuthFailure, Proxies2, UserPayload}
 import com.malliina.musicpimp.cloud.{DeletePlaylistById, GetFolder, GetPlaylistById, Search}
@@ -47,6 +48,8 @@ class Service[F[_]: {Async, Files}](
   val routes: HttpRoutes[F] = HttpRoutes.of[F]:
     case req @ GET -> Root / "health" =>
       ok(BuildMeta.default)
+    case GET -> Root / "conf" =>
+      ok(ClientConf.default)
     case req @ GET -> Root / "ping" =>
       proxied(req): phone =>
         phone
