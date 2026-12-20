@@ -1,5 +1,6 @@
 package com.malliina.musicpimp
 
+import cats.data.NonEmptyList
 import io.circe.Codec
 
 case class SettingsLang(
@@ -37,6 +38,7 @@ case class MusicLang(library: String, popular: String, recent: String, playlists
   derives Codec.AsObject
 
 case class Lang(
+  lang: String,
   appName: String,
   settings: SettingsLang,
   signIn: SignInLang,
@@ -45,6 +47,7 @@ case class Lang(
 
 object Lang:
   val en = Lang(
+    "en",
     "MusicPimp",
     SettingsLang(
       "Using server",
@@ -78,6 +81,7 @@ object Lang:
     MusicLang("Library", "Popular", "Recent", "Playlists")
   )
   val sv = Lang(
+    "sv",
     "MusicPimp",
     SettingsLang(
       "Använder server",
@@ -111,6 +115,7 @@ object Lang:
     MusicLang("Bibliotek", "Populära", "Nyliga", "Spellistor")
   )
   val fi = Lang(
+    "fi",
     "MusicPimp",
     SettingsLang(
       "Käyttää palvelinta",
@@ -144,9 +149,7 @@ object Lang:
     MusicLang("Kirjasto", "Suositut", "Viimeisimmät", "Soittolistat")
   )
 
-case class Languages(en: Lang, sv: Lang, fi: Lang) derives Codec.AsObject
-
-case class ClientConf(languages: Languages) derives Codec.AsObject
+case class ClientConf(languages: NonEmptyList[Lang]) derives Codec.AsObject
 
 object ClientConf:
-  val default = ClientConf(Languages(Lang.en, Lang.sv, Lang.fi))
+  val default = ClientConf(NonEmptyList.of(Lang.en, Lang.sv, Lang.fi))
