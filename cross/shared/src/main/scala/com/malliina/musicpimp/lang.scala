@@ -37,8 +37,13 @@ case class SignInLang(
 case class MusicLang(library: String, popular: String, recent: String, playlists: String)
   derives Codec.AsObject
 
+case class Language(
+  code: String,
+  name: String
+) derives Codec.AsObject
+
 case class Lang(
-  lang: String,
+  language: Language,
   appName: String,
   settings: SettingsLang,
   signIn: SignInLang,
@@ -47,7 +52,7 @@ case class Lang(
 
 object Lang:
   val en = Lang(
-    "en",
+    Language("en", "English"),
     "MusicPimp",
     SettingsLang(
       "Using server",
@@ -81,7 +86,7 @@ object Lang:
     MusicLang("Library", "Popular", "Recent", "Playlists")
   )
   val sv = Lang(
-    "sv",
+    Language("sv", "Svenska"),
     "MusicPimp",
     SettingsLang(
       "Använder server",
@@ -115,7 +120,7 @@ object Lang:
     MusicLang("Bibliotek", "Populära", "Nyliga", "Spellistor")
   )
   val fi = Lang(
-    "fi",
+    Language("fi", "Finnish"),
     "MusicPimp",
     SettingsLang(
       "Käyttää palvelinta",
